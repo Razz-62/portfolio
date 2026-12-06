@@ -1,64 +1,69 @@
-// ============ INIT LUCIDE ICONS ============
-lucide.createIcons();
+// ============ RUHIT DHAR RAZ PORTFOLIO SCRIPT ============
 
-// ============ DARK MODE ============
+// 1. Initialize Lucide Icons
+function initIcons() {
+  if (window.lucide) {
+    lucide.createIcons();
+  }
+}
+initIcons();
+
+// 2. Dark / Light Theme Toggle
 const html = document.documentElement;
 const themeToggle = document.getElementById('theme-toggle');
 
-// Load saved theme or prefer system
 const savedTheme = localStorage.getItem('theme');
 if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
   html.classList.add('dark');
+} else {
+  html.classList.remove('dark');
 }
 
-themeToggle.addEventListener('click', () => {
-  html.classList.toggle('dark');
-  localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
-  lucide.createIcons(); // re-render toggled icon
-});
+if (themeToggle) {
+  themeToggle.addEventListener('click', () => {
+    html.classList.toggle('dark');
+    const isDark = html.classList.contains('dark');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    initIcons();
+  });
+}
 
-// ============ MOBILE MENU ============
+// 3. Mobile Hamburger Menu
 const menuBtn = document.getElementById('menu-btn');
 const mobileMenu = document.getElementById('mobile-menu');
 const menuIcon = document.getElementById('menu-icon');
 let menuOpen = false;
 
-menuBtn.addEventListener('click', () => {
-  menuOpen = !menuOpen;
-  mobileMenu.classList.toggle('open', menuOpen);
-  menuBtn.setAttribute('aria-expanded', menuOpen.toString());
-  menuIcon.setAttribute('data-lucide', menuOpen ? 'x' : 'menu');
-  lucide.createIcons();
-});
-
-// Close mobile menu on link click
-document.querySelectorAll('.mobile-nav-link').forEach(link => {
-  link.addEventListener('click', () => {
-    menuOpen = false;
-    mobileMenu.classList.remove('open');
-    menuBtn.setAttribute('aria-expanded', 'false');
-    menuIcon.setAttribute('data-lucide', 'menu');
-    lucide.createIcons();
+if (menuBtn && mobileMenu) {
+  menuBtn.addEventListener('click', () => {
+    menuOpen = !menuOpen;
+    mobileMenu.classList.toggle('open', menuOpen);
+    menuBtn.setAttribute('aria-expanded', menuOpen.toString());
+    if (menuIcon) {
+      menuIcon.setAttribute('data-lucide', menuOpen ? 'x' : 'menu');
+      initIcons();
+    }
   });
-});
 
-// ============ STICKY NAVBAR SHADOW ============
-window.addEventListener('scroll', () => {
-  const navbar = document.getElementById('navbar');
-  if (window.scrollY > 20) {
-    navbar.style.boxShadow = '0 4px 24px rgba(0,0,0,0.08)';
-  } else {
-    navbar.style.boxShadow = 'none';
-  }
-}, { passive: true });
+  document.querySelectorAll('.mobile-nav-link').forEach(link => {
+    link.addEventListener('click', () => {
+      menuOpen = false;
+      mobileMenu.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+      if (menuIcon) {
+        menuIcon.setAttribute('data-lucide', 'menu');
+        initIcons();
+      }
+    });
+  });
+}
 
-// ============ TYPED ROLE ANIMATION ============
+// 4. Typewriter Role Effect
 const roles = [
   'Full-Stack Developer',
-  'AI Enthusiast',
+  'AI Enthusiast & Researcher',
   'Software Engineer',
-  'Problem Solver',
-  'Future AI Researcher'
+  'Problem Solver'
 ];
 let roleIndex = 0;
 let charIndex = 0;
@@ -66,7 +71,9 @@ let isDeleting = false;
 const typedEl = document.getElementById('typed-role');
 
 function typeRole() {
+  if (!typedEl) return;
   const currentRole = roles[roleIndex];
+
   if (isDeleting) {
     typedEl.textContent = currentRole.substring(0, charIndex - 1);
     charIndex--;
@@ -76,50 +83,49 @@ function typeRole() {
       setTimeout(typeRole, 400);
       return;
     }
-    setTimeout(typeRole, 60);
+    setTimeout(typeRole, 40);
   } else {
     typedEl.textContent = currentRole.substring(0, charIndex + 1);
     charIndex++;
     if (charIndex === currentRole.length) {
       isDeleting = true;
-      setTimeout(typeRole, 1800);
+      setTimeout(typeRole, 2000);
       return;
     }
-    setTimeout(typeRole, 100);
+    setTimeout(typeRole, 80);
   }
 }
 typeRole();
 
-// ============ SCROLL REVEAL ============
+// 5. Scroll Reveal Observer & Skill Bars
 const revealElements = document.querySelectorAll('.reveal');
-const observer = new IntersectionObserver((entries) => {
+const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
       entry.target.classList.add('visible');
-      // Animate skill bars inside revealed elements
-      entry.target.querySelectorAll('.skill-bar').forEach(bar => {
-        bar.style.width = bar.dataset.width || '0%';
+      entry.target.querySelectorAll('.skill-fill').forEach(bar => {
+        if (bar.dataset.width) {
+          bar.style.width = bar.dataset.width;
+        }
       });
     }
   });
-}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+}, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' });
 
-revealElements.forEach(el => observer.observe(el));
+revealElements.forEach(el => revealObserver.observe(el));
 
-// Also animate standalone skill bars (for sections not using reveal)
-const standaloneObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.style.width = entry.target.dataset.width || '0%';
+// Synchronize all skill bars to their exact percentage values
+function syncAllSkillBars() {
+  document.querySelectorAll('.skill-fill').forEach(bar => {
+    const target = bar.getAttribute('data-width');
+    if (target) {
+      bar.style.width = target;
     }
   });
-}, { threshold: 0.2 });
+}
+syncAllSkillBars();
 
-document.querySelectorAll('.skill-bar').forEach(bar => {
-  standaloneObserver.observe(bar);
-});
-
-// ============ PROJECT FILTERS ============
+// 6. Project Filter Management
 const filterBtns = document.querySelectorAll('.filter-btn');
 const projectCards = document.querySelectorAll('#projects-grid > [data-category]');
 
@@ -127,31 +133,39 @@ filterBtns.forEach(btn => {
   btn.addEventListener('click', () => {
     filterBtns.forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+
     const filter = btn.dataset.filter;
     projectCards.forEach(card => {
-      const match = filter === 'all' || card.dataset.category === filter;
+      const categories = card.dataset.category.split(' ');
+      const match = filter === 'all' || categories.includes(filter);
       card.style.display = match ? '' : 'none';
     });
   });
 });
 
-// ============ MODALS ============
+// 7. Project Modal Controllers
 function openModal(id) {
-  document.getElementById(id).classList.add('open');
-  document.body.style.overflow = 'hidden';
-  lucide.createIcons();
-  // Focus trap: focus first focusable element
   const modal = document.getElementById(id);
-  const focusable = modal.querySelector('button, a, input, textarea');
+  if (!modal) return;
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  initIcons();
+
+  const focusable = modal.querySelector('button, a');
   if (focusable) setTimeout(() => focusable.focus(), 100);
 }
 
 function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  modal.classList.remove('open');
   document.body.style.overflow = '';
 }
 
-// Close modal on Escape key
+window.openModal = openModal;
+window.closeModal = closeModal;
+
+// Close modals on Escape key
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     document.querySelectorAll('.modal-backdrop.open').forEach(m => {
@@ -161,70 +175,48 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// ============ CONTACT FORM ============
-const form = document.getElementById('contact-form');
+// 8. Contact Form Handler
+const contactForm = document.getElementById('contact-form');
 const formSuccess = document.getElementById('form-success');
 
-form.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const name = document.getElementById('cf-name').value.trim();
-  const email = document.getElementById('cf-email').value.trim();
-  const subject = document.getElementById('cf-subject').value.trim();
-  const message = document.getElementById('cf-message').value.trim();
+if (contactForm) {
+  contactForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('cf-name').value.trim();
+    const email = document.getElementById('cf-email').value.trim();
+    const subject = document.getElementById('cf-subject').value.trim();
+    const message = document.getElementById('cf-message').value.trim();
 
-  if (!name || !email || !subject || !message) return;
-
-  // Simulate sending (replace with actual API call)
-  const submitBtn = form.querySelector('button[type="submit"]');
-  submitBtn.disabled = true;
-  submitBtn.innerHTML = '<svg class="w-4 h-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Sending...';
-
-  setTimeout(() => {
-    formSuccess.classList.remove('hidden');
-    form.reset();
-    submitBtn.disabled = false;
-    submitBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Send Message';
-    lucide.createIcons();
-    setTimeout(() => formSuccess.classList.add('hidden'), 5000);
-  }, 1500);
-});
-
-// ============ GITHUB CONTRIBUTION GRID ============
-function generateContribGrid() {
-  const container = document.querySelector('#contrib-grid > div');
-  if (!container) return;
-  const weeks = 52;
-  const days = 7;
-  const levelClasses = [
-    'bg-gray-200 dark:bg-white/10',
-    'bg-primary-200 dark:bg-primary-900/50',
-    'bg-primary-400 dark:bg-primary-700',
-    'bg-primary-600 dark:bg-primary-500',
-    'bg-primary-800 dark:bg-primary-300',
-  ];
-
-  for (let w = 0; w < weeks; w++) {
-    const weekCol = document.createElement('div');
-    weekCol.className = 'flex flex-col gap-1';
-    for (let d = 0; d < days; d++) {
-      const cell = document.createElement('div');
-      const rand = Math.random();
-      let level = 0;
-      if (rand > 0.35) level = 1;
-      if (rand > 0.55) level = 2;
-      if (rand > 0.72) level = 3;
-      if (rand > 0.88) level = 4;
-      cell.className = `w-3 h-3 rounded-sm ${levelClasses[level]}`;
-      cell.setAttribute('role', 'img');
-      cell.setAttribute('aria-label', `${level} contributions`);
-      weekCol.appendChild(cell);
+    if (!name || !email || !subject || !message) {
+      alert('Please fill in all required fields.');
+      return;
     }
-    container.appendChild(weekCol);
-  }
-}
-generateContribGrid();
 
-// ============ ACTIVE NAV HIGHLIGHT ============
+    const submitBtn = contactForm.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = `
+      <svg class="w-4 h-4 animate-spin text-white inline mr-2" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+      </svg>
+      Sending...
+    `;
+
+    setTimeout(() => {
+      contactForm.reset();
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = originalText;
+      initIcons();
+      if (formSuccess) {
+        formSuccess.classList.remove('hidden');
+        setTimeout(() => formSuccess.classList.add('hidden'), 5000);
+      }
+    }, 1200);
+  });
+}
+
+// 9. Active Nav Link on Scroll
 const sections = document.querySelectorAll('section[id]');
 const navLinks = document.querySelectorAll('.nav-link');
 
@@ -239,20 +231,24 @@ const navObserver = new IntersectionObserver((entries) => {
       });
     }
   });
-}, { threshold: 0.3 });
+}, { threshold: 0.25 });
 
-sections.forEach(section => navObserver.observe(section));
+sections.forEach(sec => navObserver.observe(sec));
 
-// ============ SMOOTH SCROLL ============
+// Smooth anchor scrolling
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   anchor.addEventListener('click', (e) => {
-    const target = document.querySelector(anchor.getAttribute('href'));
-    if (target) {
-      e.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const targetId = anchor.getAttribute('href');
+    if (targetId && targetId !== '#') {
+      const target = document.querySelector(targetId);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
   });
 });
 
-// Re-init icons after DOM interactions
-lucide.createIcons();
+document.addEventListener('DOMContentLoaded', () => {
+  initIcons();
+});
