@@ -357,9 +357,27 @@ pre,
 #mobile-menu {
   max-height: 0;
   overflow: hidden;
-  transition: max-height 0.35s ease;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-width: 0;
+  box-shadow: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: max-height 0.35s ease, opacity 0.25s ease, padding 0.25s ease, margin 0.25s ease;
+}
+
+#mobile-menu:hover {
+  transform: none;
 }
 
 #mobile-menu.open {
   max-height: 480px;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.75rem;
+  border-width: 1px;
+  box-shadow: var(--shadow-sm);
+  opacity: 1;
+  pointer-events: auto;
 }
